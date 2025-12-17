@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduSmart – Gamified Learning</title>
+
+<style>
+:root{
+  --blue:#4f46e5;
+  --pink:#ec4899;
+  --yellow:#facc15;
+  --green:#22c55e;
+}
+*{box-sizing:border-box;font-family:Poppins,Arial}
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,var(--blue),var(--pink));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.app{
+  width:95%;
+  max-width:1100px;
+  background:#fff;
+  border-radius:28px;
+  padding:1.5rem;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+}
+.screen{display:none}
+.screen.active{display:block}
+
+/* HERO */
+.hero-header{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:700;color:var(--blue)}
+.hero-content{text-align:center;margin:2rem 0}
+.hero-content h1{font-size:2.3rem}
+.highlight{color:var(--blue)}
+.hero-actions{display:flex;justify-content:center;gap:1rem}
+button{
+  border:none;
+  border-radius:14px;
+  padding:.8rem 1.4rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.primary{background:linear-gradient(135deg,var(--yellow),var(--green))}
+.secondary{background:#e5e7eb}
+.hero-cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1rem;
+  margin-top:2rem;
+}
+.card{
+  background:linear-gradient(135deg,#818cf8,#22c55e);
+  color:#fff;
+  padding:1.2rem;
+  border-radius:18px;
+  text-align:center;
+}
+
+/* LOGIN */
+.login-box{text-align:center;max-width:360px;margin:auto}
+
+/* MENU */
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.menu div{
+  background:linear-gradient(135deg,#818cf8,#22c55e);
+  color:#fff;
+  padding:1.4rem;
+  border-radius:20px;
+  text-align:center;
+  font-weight:700;
+  cursor:pointer;
+}
+
+/* QUIZ */
+.options button{
+  width:100%;
+  margin:.4rem 0;
+  background:#e0e7ff;
+}
+
+/* GAME */
+canvas{
+  background:#f1f5f9;
+  border-radius:18px;
+  display:block;
+  margin:1rem auto;
+}
+.back{
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--green);
+  color: white;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+@media(max-width:768px){
+  .hero-cards{grid-template-columns:1fr}
+  .menu{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- HERO -->
+<div class="screen active" id="hero">
+  <div class="hero-header">
+    <div class="brand">🎮 EduSmart</div>
+    <button class="secondary" onclick="show('login')">Sign In</button>
+  </div>
+
+  <div class="hero-content">
+    <h1><span class="highlight">Gamified</span> Learning Tool</h1>
+    <p>Media pembelajaran interaktif berbasis game & microlearning.</p>
+    <div class="hero-actions">
+      <button class="primary" onclick="show('login')">🎯 Mulai</button>
+    </div>
+  </div>
+
+  <div class="hero-cards">
+    <div class="card">📝 Quiz</div>
+    <div class="card">🕹️ Game</div>
+    <div class="card">🏆 Leaderboard</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="login">
+  <div class="login-box">
+    <h2>Masuk ke EduSmart</h2>
+    <button class="primary" onclick="login()">Sign in with Google</button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="screen" id="menu">
+  <p style="text-align:center">Halo, <b id="username"></b></p>
+  <div class="menu">
+    <div onclick="startQuiz()">📝 Quiz</div>
+    <div onclick="startGame()">🕹️ Game</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quiz">
+  <h3 style="text-align:center">Ibu kota Indonesia?</h3>
+  <div class="options">
+    <button onclick="answer(false)">Bandung</button>
+    <button onclick="answer(true)">Jakarta</button>
+    <button onclick="answer(false)">Surabaya</button>
+  </div>
+  <p id="qscore">Skor: 0</p>
+  <button class="back" onclick="show('menu')">⬅ Kembali</button>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="game">
+  <p style="text-align:center">Ambil ⭐ dengan tombol panah</p>
+  <canvas id="canvas" width="320" height="320"></canvas>
+  <p id="gscore">Skor: 0</p>
+  <button class="primary" onclick="finishGame()">🏁 Selesai</button>
+</div>
+
+</div>
+
+<!-- LEADERBOARD SCRIPT -->
+<script src="saveScore.js"></script>
+
+<script>
+/* GLOBAL */
+let user="";
+let quizScore=0;
+let gameScore=0;
+
+/* NAVIGASI */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* LOGIN */
+function login(){
+  user="Pengguna Google";
+  document.getElementById("username").innerText=user;
+  show("menu");
+}
+
+/* QUIZ */
+function startQuiz(){
+  quizScore=0;
+  document.getElementById("qscore").innerText="Skor: 0";
+  show("quiz");
+}
+function answer(correct){
+  if(correct) quizScore+=10;
+  document.getElementById("qscore").innerText="Skor: "+quizScore;
+}
+
+/* GAME */
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+let player={x:150,y:150,size:20};
+let star={x:80,y:80,size:10};
+
+function startGame(){
+  gameScore=0;
+  document.getElementById("gscore").innerText="Skor: 0";
+  show("game");
+  draw();
+}
+
+function draw(){
+  ctx.clearRect(0,0,320,320);
+  ctx.fillStyle="#4f46e5";
+  ctx.fillRect(player.x,player.y,player.size,player.size);
+  ctx.fillStyle="#facc15";
+  ctx.beginPath();
+  ctx.arc(star.x,star.y,star.size,0,Math.PI*2);
+  ctx.fill();
+}
+
+window.addEventListener("keydown",e=>{
+  if(!document.getElementById("game").classList.contains("active"))return;
+  const s=10;
+  if(e.key==="ArrowUp")player.y-=s;
+  if(e.key==="ArrowDown")player.y+=s;
+  if(e.key==="ArrowLeft")player.x-=s;
+  if(e.key==="ArrowRight")player.x+=s;
+
+  if(Math.abs(player.x-star.x)<20 && Math.abs(player.y-star.y)<20){
+    gameScore+=10;
+    document.getElementById("gscore").innerText="Skor: "+gameScore;
+    star.x=Math.random()*260+20;
+    star.y=Math.random()*260+20;
+  }
+  draw();
+});
+
+function finishGame(){
+  saveScore(user, gameScore);
+  window.location.href="leaderboard.html";
+}
+
+</script>
+
+</body>
+</html>

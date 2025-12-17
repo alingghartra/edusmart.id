@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Leaderboard EduSmart</title>
+
+  <style>
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#4f46e5,#ec4899);
+      font-family:Arial, sans-serif;
+      position:relative;
+    }
+
+    .board{
+      background:#fff;
+      width:420px;
+      padding:24px;
+      border-radius:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.2);
+    }
+
+    h2{text-align:center;color:#4f46e5}
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:16px
+    }
+
+    th,td{
+      padding:10px;
+      text-align:center
+    }
+
+    th{
+      background:#6366f1;
+      color:white
+    }
+
+    tr:nth-child(even){
+      background:#f3f4f6
+    }
+
+    button{
+      margin-top:16px;
+      width:100%;
+      padding:10px;
+      border:none;
+      border-radius:8px;
+      background:#ef4444;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    /* 🔽 TOMBOL KEMBALI */
+    .back-small{
+      position:absolute;
+      bottom:20px;
+      left:20px;
+      width:auto;
+      padding:8px 14px;
+      background:#22c55e;
+      border-radius:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="board">
+  <h2>🏆 Leaderboard EduSmart</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Peringkat</th>
+        <th>Nama</th>
+        <th>Skor</th>
+      </tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+
+  <button onclick="resetBoard()">Reset Leaderboard</button>
+</div>
+
+<!-- TOMBOL KEMBALI -->
+<button class="back-small" onclick="goBack()">← Kembali</button>
+
+<script>
+function loadBoard(){
+  const data = JSON.parse(localStorage.getItem("leaderboard")) || [];
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data
+    .sort((a,b)=>b.score-a.score)
+    .slice(0,10)
+    .forEach((p,i)=>{
+      let medal="";
+      if(i===0) medal="🥇";
+      if(i===1) medal="🥈";
+      if(i===2) medal="🥉";
+
+      list.innerHTML += `
+        <tr>
+          <td>${medal || i+1}</td>
+          <td>${p.name}</td>
+          <td>${p.score}</td>
+        </tr>`;
+    });
+}
+
+function resetBoard(){
+  localStorage.removeItem("leaderboard");
+  loadBoard();
+}
+
+function goBack(){
+  window.location.href="index.html";
+}
+
+/* panggil saat halaman dibuka */
+loadBoard();
+</script>
+
+</body>
+</html>
